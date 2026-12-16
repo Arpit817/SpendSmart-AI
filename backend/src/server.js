@@ -22,6 +22,7 @@ const chatRoutes = require("./routes/chatRoutes");
 const historyRoutes = require("./routes/historyRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 const authRoutes = require("./routes/authRoutes");
+const budgetRoutes = require("./routes/budgetRoutes");
 const { resolveAuth } = require("./middleware/authMiddleware");
 
 
@@ -161,6 +162,7 @@ app.use("/api/analysis", resolveAuth, analysisRoutes);
 app.use("/api/chat", resolveAuth, chatRoutes);
 app.use("/api/history", resolveAuth, historyRoutes);
 app.use("/api/transactions", resolveAuth, transactionRoutes);
+app.use("/api/budgets", resolveAuth, budgetRoutes);
 
 // ── API Index ──────────────────────────────────────────────────────────────
 app.get("/api", (req, res) => {

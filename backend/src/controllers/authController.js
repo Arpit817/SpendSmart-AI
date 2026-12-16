@@ -7,6 +7,7 @@ const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require("uuid");
 const User = require("../models/User");
 const Transaction = require("../models/Transaction");
+const Budget = require("../models/Budget");
 const { getJwtSecret } = require("../middleware/authMiddleware");
 
 const signToken = (user) =>
@@ -51,6 +52,14 @@ const register = async (req, res, next) => {
       passwordHash,
       income: 0,
     });
+
+    const hasBudget = await Budget.findOne({ sessionId: demoSessionId });
+    if (!hasBudget) {
+      await Budget.create({
+        sessionId: demoSessionId,
+        limits: { rent: 26000, food: 10000, travel: 5000, shopping: 6000, bills: 7000, emi: 7500, others: 4000 },
+      });
+    }
 
     const token = signToken(user);
     res.status(201).json({
