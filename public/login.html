@@ -50,24 +50,91 @@
     </div>
 
     <div class="auth-right">
-      <div class="promo-card">
-        <div class="promo-head">
-          <span>Monthly Cashflow</span>
-          <span>50-30-20</span>
+      <div class="auth-carousel" id="auth-carousel">
+        <!-- Slide 1: Cashflow -->
+        <div class="carousel-slide active">
+          <div class="promo-card">
+            <div class="promo-head"><span>Monthly Cashflow</span><span>50-30-20</span></div>
+            <div class="promo-balance"><span>Net Monthly Savings</span><strong>₹31,500.00</strong></div>
+            <div class="promo-rows">
+              <div class="promo-row"><span>Take-home Income</span><strong>₹75,000</strong></div>
+              <div class="promo-row"><span>Total Expenses</span><strong>₹43,500</strong></div>
+              <div class="promo-row"><span>Emergency Target</span><strong>6 Months</strong></div>
+            </div>
+          </div>
+          <div class="auth-right-copy">
+            <h2>Get Smart With Money</h2>
+            <p>Monitor income, expenses, and savings rate in one structured personal finance workspace.</p>
+          </div>
         </div>
-        <div class="promo-balance">
-          <span>Net Monthly Savings</span>
-          <strong>₹31,500.00</strong>
+
+        <!-- Slide 2: Transactions Ledger -->
+        <div class="carousel-slide">
+          <div class="promo-card">
+            <div class="promo-head"><span>Transactions Ledger</span><span>Live Sync</span></div>
+            <div class="promo-tx-list">
+              <div class="promo-tx-item">
+                <div><div class="promo-tx-name">Monthly Salary</div><div class="promo-tx-cat">Income · NEFT</div></div>
+                <span class="promo-tx-amt plus">+₹85,000</span>
+              </div>
+              <div class="promo-tx-item">
+                <div><div class="promo-tx-name">Apartment Rent</div><div class="promo-tx-cat">Housing · UPI</div></div>
+                <span class="promo-tx-amt">-₹25,000</span>
+              </div>
+              <div class="promo-tx-item">
+                <div><div class="promo-tx-name">Groceries &amp; Dining</div><div class="promo-tx-cat">Food · Card</div></div>
+                <span class="promo-tx-amt">-₹4,250</span>
+              </div>
+            </div>
+          </div>
+          <div class="auth-right-copy">
+            <h2>Track Every Rupee</h2>
+            <p>Log daily expenses, filter by category, and export clean CSV statements anytime.</p>
+          </div>
         </div>
-        <div class="promo-rows">
-          <div class="promo-row"><span>Take-home Income</span><strong>₹75,000</strong></div>
-          <div class="promo-row"><span>Total Expenses</span><strong>₹43,500</strong></div>
-          <div class="promo-row"><span>Emergency Target</span><strong>6 Months</strong></div>
+
+        <!-- Slide 3: Risk & EMI -->
+        <div class="carousel-slide">
+          <div class="promo-card">
+            <div class="promo-head"><span>Financial Health</span><span>Rules Engine</span></div>
+            <div class="promo-balance"><span>Risk Classification</span><strong>SAFE · 88%</strong></div>
+            <div class="promo-rows">
+              <div class="promo-row"><span>EMI Burden</span><strong>14.0% (Safe)</strong></div>
+              <div class="promo-row"><span>Spending Ratio</span><strong>58.0%</strong></div>
+              <div class="promo-row"><span>6M Forecast</span><strong>+₹1.95L</strong></div>
+            </div>
+          </div>
+          <div class="auth-right-copy">
+            <h2>Stay Ahead of Risk</h2>
+            <p>Automatic EMI thresholds, overspending alerts, and 6-month savings projections.</p>
+          </div>
+        </div>
+
+        <!-- Slide 4: India-Aware AI Advisor -->
+        <div class="carousel-slide">
+          <div class="promo-card">
+            <div class="promo-head"><span>AI Finance Advisor</span><span>EN / हिन्दी</span></div>
+            <div class="promo-ai-bubble">
+              "With ₹31,500 saved monthly, allocate ₹12,500/mo toward Section 80C (PPF/ELSS) after securing your 6-month emergency fund."
+            </div>
+            <div class="promo-ai-tags">
+              <span class="promo-tag">Section 80C</span>
+              <span class="promo-tag">PPF &amp; NPS</span>
+              <span class="promo-tag">SIP Planning</span>
+            </div>
+          </div>
+          <div class="auth-right-copy">
+            <h2>Context-Aware AI Advice</h2>
+            <p>Ask budgeting or tax-saving questions in English or Hindi grounded in your real numbers.</p>
+          </div>
         </div>
       </div>
-      <div class="auth-right-copy">
-        <h2>Get Smart With Money</h2>
-        <p>SpendSmart AI helps you track daily expenses, evaluate EMI risk, and plan Section 80C &amp; SIP savings in one workspace.</p>
+
+      <div class="carousel-dots" id="carousel-dots" aria-label="Showcase slides">
+        <button class="carousel-dot active" data-slide="0" type="button" aria-label="Slide 1"></button>
+        <button class="carousel-dot" data-slide="1" type="button" aria-label="Slide 2"></button>
+        <button class="carousel-dot" data-slide="2" type="button" aria-label="Slide 3"></button>
+        <button class="carousel-dot" data-slide="3" type="button" aria-label="Slide 4"></button>
       </div>
     </div>
   </div>
@@ -107,6 +174,20 @@
     document.getElementById('demo-btn').addEventListener('click', () => {
       window.location.href = '/app?demo=1';
     });
+
+    // 4-slide auto-rotating showcase
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
+    let slideIdx = 0;
+    function goSlide(i) {
+      slides.forEach(s => s.classList.remove('active'));
+      dots.forEach(d => d.classList.remove('active'));
+      slideIdx = i % slides.length;
+      slides[slideIdx]?.classList.add('active');
+      dots[slideIdx]?.classList.add('active');
+    }
+    dots.forEach(d => d.addEventListener('click', () => goSlide(Number(d.dataset.slide))));
+    setInterval(() => goSlide(slideIdx + 1), 4000);
   </script>
 </body>
 </html>
