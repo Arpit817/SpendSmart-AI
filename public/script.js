@@ -12,9 +12,55 @@ function getSessionId() {
   }
   return id;
 }
-const SESSION_ID = getSessionId();
+let SESSION_ID = getSessionId();
 
 // ── State ───────────────────────────────────────────────────────────────────
+
+// ── Auth & Token Injection ───────────────────────────────────────────────────
+const nativeFetch = window.fetch.bind(window);
+window.fetch = (url, opts = {}) => {
+  if (typeof url === 'string' && url.startsWith('/api')) {
+    const token = localStorage.getItem('ss_token');
+    if (token) {
+      opts.headers = { ...(opts.headers || {}), Authorization: 'Bearer ' + token };
+    }
+  }
+  return nativeFetch(url, opts);
+};
+
+function syncAuthButton() {
+  const btn = $('btn-auth-action');
+  if (!btn) return;
+  const hasToken = !!localStorage.getItem('ss_token');
+  btn.textContent = hasToken ? 'Log Out' : 'Sign In';
+}
+
+$('btn-auth-action')?.addEventListener('click', () => {
+  if (localStorage.getItem('ss_token')) {
+    localStorage.removeItem('ss_token');
+    localStorage.removeItem('ss_session');
+    window.location.href = '/login';
+  } else {
+    window.location.href = '/login';
+  }
+});
+
+async function activateDemoSession() {
+  try {
+    const r = await fetch('/api/auth/demo', { method: 'POST' });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.message || 'Demo login failed');
+    localStorage.setItem('ss_token', data.data.token);
+    localStorage.setItem('ss_session', data.data.user.sessionId);
+    SESSION_ID = data.data.user.sessionId;
+    syncAuthButton();
+    await loadProfile();
+    toast('Demo workspace loaded', 'info');
+  } catch (err) {
+    applyDemoData();
+  }
+}
+
 let state = {
   user: null,
   analysis: null,
@@ -688,7 +734,8 @@ window.openReport  = openReport;
 (async function init() {
   $('current-year').textContent = new Date().getFullYear();
   $('btn-start-onboarding')?.addEventListener('click', () => showSection('profile'));
-  $('btn-use-demo')?.addEventListener('click', applyDemoData);
+  $('btn-use-demo')?.addEventListener('click', activateDemoSession);
+  syncAuthButton();
 
   await loadProfile();
   const params = new URLSearchParams(window.location.search);
