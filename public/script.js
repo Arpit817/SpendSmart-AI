@@ -55,6 +55,7 @@ async function activateDemoSession() {
     SESSION_ID = data.data.user.sessionId;
     syncAuthButton();
     await loadProfile();
+  await loadChatHistory();
     toast('Demo workspace loaded', 'info');
   } catch (err) {
     applyDemoData();
@@ -93,6 +94,14 @@ const DEMO_PROFILE = {
 const $ = id => document.getElementById(id);
 const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const pct = n => (Number(n || 0) * 100).toFixed(1) + '%';
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function toast(msg, type = 'info') {
   const el = document.createElement('div');
@@ -141,6 +150,20 @@ async function checkHealth() {
 checkHealth();
 
 // ── Load saved profile into form ────────────────────────────────────────────
+async function loadChatHistory() {
+  try {
+    const r = await fetch(`${API}/chat/history?sessionId=${encodeURIComponent(SESSION_ID)}`);
+    if (!r.ok) return;
+    const json = await r.json();
+    const turns = json.data || [];
+    if (!turns.length) return;
+    hideSuggestions();
+    turns.forEach(t => {
+      (t.messages || []).forEach(m => addBubble(m.role, m.content));
+    });
+  } catch {}
+}
+
 async function loadProfile() {
   try {
     const r = await fetch(`${API}/user/${SESSION_ID}`);
@@ -248,7 +271,7 @@ document.querySelectorAll('.expense-input').forEach(el => el.addEventListener('i
 $('profile-form').addEventListener('submit', async e => {
   e.preventDefault();
   const income = parseFloat($('inp-income').value);
-  if (!income || income < 0) { toast('Please enter a valid income.', 'error'); return; }
+  if (isNaN(income) || income < 0 || income > 100000000) { toast('Please enter an income between ₹0 and ₹10,00,00,000.', 'error'); return; }
 
   const btn = $('btn-save-profile');
   btn.disabled = true;
@@ -471,7 +494,11 @@ async function runAnalysis() {
   $('analysis-loading').classList.remove('hidden');
 
   try {
-    const r = await fetch(`${API}/analysis?sessionId=${SESSION_ID}`);
+    const r = await fetch(`${API}/analysis`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID }),
+    });
     const json = await r.json();
     if (!r.ok) throw new Error(json.message || 'Analysis failed');
 
@@ -513,11 +540,11 @@ async function runAnalysis() {
 
     // Recommendations
     $('recs-list').innerHTML = (json.data.analysis.budgetRecommendations || []).map(r =>
-      `<div class="rec-item"><div class="rec-dot"></div><span>${r}</span></div>`).join('') || '<p style="color:var(--text-muted);font-size:13px">No recommendations — great job!</p>';
+      `<div class="rec-item"><div class="rec-dot"></div><span>${esc(r)}</span></div>`).join('') || '<p style="color:var(--text-muted);font-size:13px">No recommendations — great job!</p>';
 
     // Tips
     $('tips-list').innerHTML = (json.data.analysis.financialTips || []).map(t =>
-      `<div class="tip-item-full"><span style="flex-shrink:0">${t.slice(0,2)}</span><span>${t.slice(2)}</span></div>`).join('');
+      `<div class="tip-item-full"><span style="flex-shrink:0">${esc(t.slice(0,2))}</span><span>${esc(t.slice(2))}</span></div>`).join('');
 
     // Tips on dashboard
     renderDashboardTips(json.data.analysis.financialTips);
@@ -538,7 +565,7 @@ function renderDashboardTips(tips) {
   $('tips-grid').innerHTML = tips.slice(0,6).map((t, i) => `
     <div class="tip-item">
       <span class="tip-icon">${icons[i] || '💡'}</span>
-      <span>${t.replace(/^[^\s]+\s/, '')}</span>
+      <span>${esc(t.replace(/^[^\s]+\s/, ''))}</span>
     </div>`).join('');
 }
 
@@ -559,7 +586,7 @@ function addBubble(role, text, isTyping = false) {
 
   const textContent = isTyping
     ? '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>'
-    : text.replace(/\n/g, '<br>');
+    : esc(text).replace(/\n/g, '<br>');
 
   div.innerHTML = `
     <div class="bubble-avatar">${isUser ? '👤' : '🤖'}</div>
@@ -674,7 +701,7 @@ async function loadHistory() {
         <div class="history-item" onclick="openReport('${rep._id}')">
           <div class="history-item-icon" style="background:${colors[s]}">${icons[s]}</div>
           <div class="history-item-body">
-            <div class="history-item-title">${rep.reportLabel || 'Financial Report'}</div>
+            <div class="history-item-title">${esc(rep.reportLabel || 'Financial Report')}</div>
             <div class="history-item-meta">Income: ${fmt(rep.income)} &nbsp;|&nbsp; Expenses: ${fmt(rep.analysis?.totalExpenses)} &nbsp;|&nbsp; ${date}</div>
           </div>
           <div class="history-item-badge" style="background:${colors[s]};color:${textColors[s]}">${rep.analysis?.mlPrediction || '—'}</div>
@@ -688,7 +715,7 @@ async function loadHistory() {
 
 async function openReport(id) {
   try {
-    const r = await fetch(`${API}/history/${id}`);
+    const r = await fetch(`${API}/history/${encodeURIComponent(id)}?sessionId=${encodeURIComponent(SESSION_ID)}`);
     const { data } = await r.json();
     const a = data.analysis || {};
     const e = data.expenses || {};
@@ -712,10 +739,10 @@ async function openReport(id) {
       <div class="modal-section">
         <div class="modal-section-title">AI Analysis</div>
         <div style="margin-bottom:6px">Status: <strong style="color:var(--text)">${(a.status||'').toUpperCase()}</strong></div>
-        <div style="margin-bottom:6px">ML Prediction: <strong style="color:${a.mlPrediction==='Safe'?'var(--success)':'var(--danger)'}">${a.mlPrediction}</strong> (${a.mlConfidence}%)</div>
+        <div style="margin-bottom:6px">ML Prediction: <strong style="color:${a.mlPrediction==='Safe'?'var(--success)':'var(--danger)'}">${esc(a.mlPrediction)}</strong> (${a.mlConfidence}%)</div>
         <div>EMI Risk: <strong style="color:var(--text)">${a.emiRisk||'—'}</strong></div>
       </div>
-      ${data.aiSummary ? `<div class="modal-section"><div class="modal-section-title">AI Summary</div><p>${data.aiSummary}</p></div>` : ''}
+      ${data.aiSummary ? `<div class="modal-section"><div class="modal-section-title">AI Summary</div><p>${esc(data.aiSummary)}</p></div>` : ''}
     `;
     $('report-modal').classList.remove('hidden');
   } catch { toast('Failed to load report', 'error'); }
@@ -801,8 +828,8 @@ function renderTransactions(list, summary) {
           <div class="tx-merchant">
             <span class="tx-cat-icon tx-cat-${tx.category || 'others'}">${catCode}</span>
             <div>
-              <div class="tx-title-text">${tx.title}</div>
-              <div class="tx-sub-text">${tx.category || 'others'}${tx.note ? ' · ' + tx.note : ''}</div>
+              <div class="tx-title-text">${esc(tx.title)}</div>
+              <div class="tx-sub-text">${esc(tx.category || 'others')}${tx.note ? ' · ' + esc(tx.note) : ''}</div>
             </div>
           </div>
         </td>
