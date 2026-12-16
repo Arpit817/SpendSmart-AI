@@ -2,6 +2,7 @@
 'use strict';
 
 const API = '/api';
+const $ = id => document.getElementById(id);
 
 // ── Session ID (persist across refreshes) ──────────────────────────────────
 function getSessionId() {
@@ -28,6 +29,13 @@ window.fetch = (url, opts = {}) => {
   return nativeFetch(url, opts);
 };
 
+function setUserDisplay(name) {
+  const displayName = (name && name.trim()) ? name.trim() : 'there';
+  if ($('dash-name')) $('dash-name').textContent = displayName;
+  const av = document.querySelector('.user-pill-avatar');
+  if (av) av.textContent = displayName === 'there' ? 'S' : displayName[0].toUpperCase();
+}
+
 function syncAuthButton() {
   const btn = $('btn-auth-action');
   if (!btn) return;
@@ -39,6 +47,7 @@ $('btn-auth-action')?.addEventListener('click', () => {
   if (localStorage.getItem('ss_token')) {
     localStorage.removeItem('ss_token');
     localStorage.removeItem('ss_session');
+    localStorage.removeItem('ss_user_name');
     window.location.href = '/login';
   } else {
     window.location.href = '/login';
@@ -52,8 +61,11 @@ async function activateDemoSession() {
     if (!r.ok) throw new Error(data.message || 'Demo login failed');
     localStorage.setItem('ss_token', data.data.token);
     localStorage.setItem('ss_session', data.data.user.sessionId);
+    if (data.data.user.name) { localStorage.setItem('ss_user_name', data.data.user.name); setUserDisplay(data.data.user.name); }
     SESSION_ID = data.data.user.sessionId;
     syncAuthButton();
+  const cachedName = localStorage.getItem('ss_user_name');
+  if (cachedName) setUserDisplay(cachedName);
     await loadProfile();
   await loadChatHistory();
     toast('Demo workspace loaded', 'info');
@@ -91,7 +103,6 @@ const DEMO_PROFILE = {
 };
 
 // ── Utilities ───────────────────────────────────────────────────────────────
-const $ = id => document.getElementById(id);
 const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const pct = n => (Number(n || 0) * 100).toFixed(1) + '%';
 function esc(str) {
@@ -202,7 +213,8 @@ function fillForm(u) {
     $('inp-goal-months').value = u.savingsGoal.targetMonths || '';
     $('inp-goal-desc').value = u.savingsGoal.description || '';
   }
-  $('dash-name').textContent = u.name || 'there';
+  setUserDisplay(u.name);
+  if (u.name) localStorage.setItem('ss_user_name', u.name);
 }
 
 function setOnboardingState(showOnboarding) {
@@ -302,7 +314,8 @@ $('profile-form').addEventListener('submit', async e => {
     state.user = data.data.user;
     state.hasProfile = true;
     toast('Profile saved successfully! ✓', 'success');
-    $('dash-name').textContent = payload.name;
+    setUserDisplay(payload.name);
+    localStorage.setItem('ss_user_name', payload.name);
     updateDashboardStats(state.user);
     renderExpenseChart(state.user);
     setOnboardingState(false);
