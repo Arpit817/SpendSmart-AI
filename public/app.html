@@ -40,6 +40,19 @@
       </span>
       <span>Dashboard</span>
     </button>
+    <button class="nav-btn" data-section="transactions" id="nav-transactions">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+      </span>
+      <span>Transactions</span>
+    </button>
     <button class="nav-btn" data-section="profile" id="nav-profile">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -276,6 +289,130 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TRANSACTIONS -->
+  <section class="page" id="page-transactions">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Transactions</h1>
+        <p class="page-subtitle">Log daily income &amp; expenses, filter by category, or export CSV</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btn-export-csv" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+        <button class="btn btn-lime" id="btn-toggle-tx-form" type="button">+ Add Transaction</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Add Transaction Form -->
+    <div class="card hidden" id="tx-form-card" style="margin-bottom: 18px;">
+      <div class="card-header">
+        <h2 class="card-title">New Transaction</h2>
+        <button class="modal-close" id="btn-close-tx-form" type="button" aria-label="Close form">✕</button>
+      </div>
+      <form id="tx-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tx-title">Title / Merchant <span class="required">*</span></label>
+            <input class="form-input" type="text" id="tx-title" placeholder="e.g. Swiggy Order, House Rent, Salary" maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tx-amount">Amount (₹) <span class="required">*</span></label>
+            <div class="input-with-prefix">
+              <span class="input-prefix">₹</span>
+              <input class="form-input prefixed" type="number" id="tx-amount" placeholder="500" min="1" step="0.01" required />
+            </div>
+          </div>
+        </div>
+        <div class="form-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="form-group">
+            <label class="form-label" for="tx-type">Type</label>
+            <select class="form-input" id="tx-type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tx-category">Category</label>
+            <select class="form-input" id="tx-category">
+              <option value="food">Food &amp; Groceries</option>
+              <option value="rent">Rent / Housing</option>
+              <option value="travel">Travel</option>
+              <option value="shopping">Shopping</option>
+              <option value="bills">Bills &amp; Utilities</option>
+              <option value="emi">EMI / Loan</option>
+              <option value="salary">Salary / Income</option>
+              <option value="others">Others</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tx-date">Date</label>
+            <input class="form-input" type="date" id="tx-date" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tx-note">Note (Optional)</label>
+          <input class="form-input" type="text" id="tx-note" placeholder="Optional note or payment mode (e.g. UPI)" maxlength="200" />
+        </div>
+        <button class="btn btn-primary" type="submit" id="btn-save-tx">Save Transaction</button>
+      </form>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="tx-summary-row" id="tx-summary-row">
+      <div class="tx-sum-pill"><span>Entries</span><strong id="tx-sum-count">0</strong></div>
+      <div class="tx-sum-pill"><span>Income</span><strong id="tx-sum-income" style="color:#064e4b">₹0</strong></div>
+      <div class="tx-sum-pill"><span>Expenses</span><strong id="tx-sum-expense" style="color:#b45309">₹0</strong></div>
+    </div>
+
+    <!-- Search & Filters Toolbar -->
+    <div class="card tx-table-card">
+      <div class="tx-toolbar">
+        <div class="tx-search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="tx-search" class="tx-search-input" placeholder="Search merchant or note…" />
+        </div>
+        <div class="tx-filters">
+          <select id="tx-filter-type" class="form-input tx-filter-select" aria-label="Filter by type">
+            <option value="all">All Types</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
+          </select>
+          <select id="tx-filter-cat" class="form-input tx-filter-select" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="rent">Rent</option>
+            <option value="food">Food</option>
+            <option value="travel">Travel</option>
+            <option value="shopping">Shopping</option>
+            <option value="bills">Bills</option>
+            <option value="emi">EMI</option>
+            <option value="salary">Salary</option>
+            <option value="others">Others</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tx-table-wrap">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Name / Category</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body">
+            <tr><td colspan="5" class="tx-empty-cell">Loading transactions…</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>

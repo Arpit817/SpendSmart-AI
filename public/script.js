@@ -63,6 +63,7 @@ function showSection(name) {
   $(`nav-${name}`)?.classList.add('active');
   if (name === 'dashboard') setOnboardingState(!state.hasProfile);
   if (name === 'history') loadHistory();
+  if (name === 'transactions') loadTransactions();
   // Close mobile sidebar
   $('sidebar').classList.remove('open');
 }
@@ -696,3 +697,144 @@ window.openReport  = openReport;
   }
   updatePreview();
 })();
+// ── Transactions Ledger ──────────────────────────────────────────────────────
+let currentTransactions = [];
+
+const txDateEl = $('tx-date');
+if (txDateEl) txDateEl.valueAsDate = new Date();
+
+$('btn-toggle-tx-form')?.addEventListener('click', () => {
+  $('tx-form-card').classList.toggle('hidden');
+});
+$('btn-close-tx-form')?.addEventListener('click', () => {
+  $('tx-form-card').classList.add('hidden');
+});
+
+async function loadTransactions() {
+  const tbody = $('tx-table-body');
+  if (!tbody) return;
+  const search = $('tx-search')?.value.trim() || '';
+  const type = $('tx-filter-type')?.value || 'all';
+  const category = $('tx-filter-cat')?.value || 'all';
+
+  const params = new URLSearchParams({ sessionId: SESSION_ID });
+  if (type !== 'all') params.set('type', type);
+  if (category !== 'all') params.set('category', category);
+  if (search) params.set('search', search);
+
+  try {
+    const r = await fetch(`${API}/transactions?${params.toString()}`);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.message || 'Failed to load transactions');
+    currentTransactions = data.data || [];
+    renderTransactions(currentTransactions, data.summary || { count: 0, totalIncome: 0, totalExpense: 0 });
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="5" class="tx-empty-cell">Could not load transactions.</td></tr>';
+  }
+}
+
+function renderTransactions(list, summary) {
+  $('tx-sum-count').textContent = summary.count ?? list.length;
+  $('tx-sum-income').textContent = fmt(summary.totalIncome || 0);
+  $('tx-sum-expense').textContent = fmt(summary.totalExpense || 0);
+
+  const tbody = $('tx-table-body');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="tx-empty-cell">No transactions yet. Click "+ Add Transaction" to log your first entry.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(tx => {
+    const d = new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const sign = tx.type === 'income' ? '+' : '-';
+    const catCode = (tx.category || 'others').slice(0, 2);
+    return `
+      <tr>
+        <td>
+          <div class="tx-merchant">
+            <span class="tx-cat-icon tx-cat-${tx.category || 'others'}">${catCode}</span>
+            <div>
+              <div class="tx-title-text">${tx.title}</div>
+              <div class="tx-sub-text">${tx.category || 'others'}${tx.note ? ' · ' + tx.note : ''}</div>
+            </div>
+          </div>
+        </td>
+        <td>${d}</td>
+        <td><span class="tx-amount ${tx.type}">${sign}${fmt(tx.amount)}</span></td>
+        <td><span class="tx-pill ${tx.type}">${tx.type}</span></td>
+        <td><button class="tx-del-btn" type="button" onclick="deleteTransaction('${tx._id}')">Delete</button></td>
+      </tr>`;
+  }).join('');
+}
+
+$('tx-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = $('tx-title').value.trim();
+  const amount = parseFloat($('tx-amount').value);
+  if (!title || !amount || amount <= 0) {
+    toast('Enter a valid title and amount.', 'error');
+    return;
+  }
+  const btn = $('btn-save-tx');
+  btn.disabled = true;
+  try {
+    const r = await fetch(`${API}/transactions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId: SESSION_ID,
+        title,
+        amount,
+        type: $('tx-type').value,
+        category: $('tx-category').value,
+        date: $('tx-date').value || new Date().toISOString(),
+        note: $('tx-note').value.trim(),
+      }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.message || 'Failed to add transaction');
+    toast('Transaction saved', 'success');
+    $('tx-form').reset();
+    if ($('tx-date')) $('tx-date').valueAsDate = new Date();
+    $('tx-form-card').classList.add('hidden');
+    await loadTransactions();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function deleteTransaction(id) {
+  try {
+    const r = await fetch(`${API}/transactions/${id}?sessionId=${encodeURIComponent(SESSION_ID)}`, { method: 'DELETE' });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.message || 'Failed to delete');
+    toast('Transaction deleted', 'info');
+    await loadTransactions();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+$('tx-search')?.addEventListener('input', loadTransactions);
+$('tx-filter-type')?.addEventListener('change', loadTransactions);
+$('tx-filter-cat')?.addEventListener('change', loadTransactions);
+
+$('btn-export-csv')?.addEventListener('click', () => {
+  if (!currentTransactions.length) {
+    toast('No transactions to export.', 'info');
+    return;
+  }
+  const rows = [['Date', 'Title', 'Type', 'Category', 'Amount', 'Note']];
+  currentTransactions.forEach(tx => {
+    const d = new Date(tx.date).toISOString().slice(0, 10);
+    rows.push([d, `"${(tx.title || '').replace(/"/g, '""')}"`, tx.type, tx.category, tx.amount, `"${(tx.note || '').replace(/"/g, '""')}"`]);
+  });
+  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'spendsmart-transactions.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
