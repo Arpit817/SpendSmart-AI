@@ -1,74 +1,83 @@
-# 💰 SpendSmart AI
+# SpendSmart AI
 
-> **AI-Powered Personal Finance Advisor for Users**
+> **Full-Stack Personal Finance & AI Planning Workspace**  
+> Live Demo: [spend-smart-ai-rouge.vercel.app](https://spend-smart-ai-rouge.vercel.app) · Interactive Demo: [/app?demo=1](https://spend-smart-ai-rouge.vercel.app/app?demo=1)
 
-SpendSmart AI is a full-stack web application that helps users track income and expenses, get AI-generated financial analysis, and chat with a smart finance advisor.
----
-
-## ✨ Features
-
-- 🏠 **Dashboard** — Quick overview of income, expenses, savings & AI health score
-- 👤 **Financial Profile** — Enter detailed monthly income & expense breakdown
-- 📊 **AI Analysis** — Deep financial report with ML prediction, EMI risk, savings forecast
-- 🤖 **AI Chat** — Conversational finance advisor (English + Hindi support)
-- 📅 **Report History** — View all past financial analyses
-- 🔒 **Security** — Rate limiting, Helmet.js, CORS, input validation
-- 🌐 **Multi-AI** — Switch between Google Gemini, OpenAI GPT, or Groq LLaMA
+SpendSmart AI combines a deterministic financial calculation engine (50-30-20 budgeting, EMI risk thresholds, emergency fund timelines, and 6-month savings forecasts) with a context-aware AI finance advisor tailored for Indian personal finance (PPF, ELSS, NPS, Section 80C).
 
 ---
 
-## 🛠️ Tech Stack
+## Key Features
+
+- **Dashboard & Visualizations:** Real-time KPIs, interactive Chart.js Doughnut (expense breakdown) and Bar (6-month savings forecast) charts, and 1-click demo mode.
+- **Transactions Ledger (Full CRUD):** Log daily income and expenses, search by merchant/note, filter by type/category, and export records to CSV.
+- **Financial Risk & Budget Engine:** Rule-based financial health scoring, EMI burden detection (>25% caution, >35% risky), overspending alerts, and 6-month emergency fund planning.
+- **Context-Aware AI Advisor:** Conversational advisor supporting English and Hindi (Devanagari), automatically grounded in the user's live financial snapshot with responsible-AI guardrails.
+- **Report History:** Persistent financial analysis reports stored in MongoDB Atlas.
+- **Multi-Provider AI Abstraction:** Switch between **Groq**, **Google Gemini**, and **OpenAI** via environment configuration.
+
+---
+
+## Architecture & Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML5, Vanilla CSS, Vanilla JavaScript |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas (Mongoose ODM) |
-| AI Providers | Google Gemini 2.0, OpenAI GPT-4o-mini, Groq LLaMA 3 |
-| Security | Helmet, CORS, express-rate-limit, express-validator |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript, Chart.js |
+| **Backend** | Node.js, Express.js (MVC + Service Layer) |
+| **Database** | MongoDB Atlas, Mongoose ODM (`User`, `Transaction`, `FinancialReport`, `ChatHistory`) |
+| **AI Providers** | Groq (`openai/gpt-oss-120b`), Google Gemini (`gemini-2.0-flash`), OpenAI (`gpt-4o-mini`) |
+| **Security** | Helmet, CORS allowlist, `express-rate-limit`, `express-validator`, 10KB payload cap |
+| **Testing** | Node.js built-in test runner (`node --test`) |
+| **Deployment** | Vercel Serverless (`vercel.json`) |
 
 ---
 
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Service health & active AI provider |
+| `POST` | `/api/user/add` | Create or update user financial profile |
+| `GET` | `/api/user/:sessionId` | Fetch user profile |
+| `GET` | `/api/transactions` | List/filter transactions + summary totals |
+| `POST` | `/api/transactions` | Add a new income or expense entry |
+| `DELETE` | `/api/transactions/:id` | Delete a transaction |
+| `GET` | `/api/analysis` | Run full financial analysis + AI summary |
+| `POST` | `/api/chat` | Send message to AI finance advisor |
+| `GET` | `/api/chat/history` | Retrieve conversation history |
+| `GET` | `/api/history` | List saved financial reports |
+
 ---
 
-## 🚀 Getting Started
+## Local Setup
 
 ### Prerequisites
+- Node.js `>= 18.0.0`
+- MongoDB Atlas URI
+- API key for Groq, Gemini, or OpenAI
 
-- Node.js >= 18.0.0
-- MongoDB Atlas account (or local MongoDB)
-- API key for at least one AI provider (Gemini / OpenAI / Groq)
-
-### Installation
+### Installation & Running
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/spendsmart-ai.git
-cd spendsmart-ai
+git clone https://github.com/Arpit817/SpendSmart-AI.git
+cd SpendSmart-AI
 
 # 2. Install backend dependencies
-cd backend
-npm install
+npm run install:backend
 
-# 3. Create the .env file
-cp .env.example .env
-# Edit .env with your keys (see below)
+# 3. Configure environment variables
+cp backend/.env.example backend/.env
+# Fill in MONGODB_URI, AI_PROVIDER, and your API key in backend/.env
 
-# 4. Start the development server
+# 4. Run tests
+npm test
+
+# 5. Start development server (http://localhost:5000)
 npm run dev
 ```
 
-### App Routes
+---
 
-- `/` → Public marketing landing page
-- `/app` → SpendSmart AI application dashboard (profile, analysis, chat, history)
-
-### Run and open locally
-
-```bash
-# from /backend
-npm run dev
-# then open:
-# http://localhost:5000/     (landing page)
-# http://localhost:5000/app  (application dashboard)
-```
+## Disclaimer
+SpendSmart AI provides educational financial planning insights only and is not a substitute for advice from a SEBI-registered financial advisor.
