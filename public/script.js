@@ -262,15 +262,17 @@ function updateDashboardStats(user) {
 
 // ── Expense Chart (bar) ──────────────────────────────────────────────────────
 const CHART_COLORS = [
-  'linear-gradient(90deg,#6366f1,#818cf8)',
-  'linear-gradient(90deg,#10b981,#34d399)',
-  'linear-gradient(90deg,#f59e0b,#fbbf24)',
-  'linear-gradient(90deg,#ec4899,#f472b6)',
-  'linear-gradient(90deg,#14b8a6,#2dd4bf)',
-  'linear-gradient(90deg,#ef4444,#f87171)',
-  'linear-gradient(90deg,#8b5cf6,#a78bfa)',
+  '#064e4b',
+  '#d8f846',
+  '#0f766e',
+  '#94a3b8',
+  '#f59e0b',
+  '#ef4444',
+  '#3b82f6',
 ];
 const EXPENSE_LABELS = { rent:'Rent', food:'Food', travel:'Travel', shopping:'Shopping', bills:'Bills', emi:'EMI', others:'Others' };
+let expenseChartInstance = null;
+let forecastChartInstance = null;
 
 function renderExpenseChart(user) {
   const e = user.expenses || {};
@@ -283,26 +285,62 @@ function renderExpenseChart(user) {
   $('chart-total').textContent = fmt(total);
 
   const wrap = $('expense-chart');
+  if (expenseChartInstance) {
+    expenseChartInstance.destroy();
+    expenseChartInstance = null;
+  }
+
   if (!entries.length) {
-    wrap.innerHTML = '<div class="empty-chart"><div class="empty-icon">📊</div><p>Enter your profile data to see the expense breakdown</p></div>';
+    wrap.innerHTML = '<div class="empty-chart"><p>Enter your profile data to see the expense breakdown</p></div>';
     $('chart-legend').innerHTML = '';
     return;
   }
 
-  const max = entries[0].value;
-  wrap.innerHTML = entries.map((x, i) => `
-    <div class="chart-bar-row">
-      <div class="chart-bar-label">${x.label}</div>
-      <div class="chart-bar-track">
-        <div class="chart-bar-fill" style="width:${(x.value/max*100).toFixed(1)}%;background:${CHART_COLORS[i]}">
-          <span>${fmt(x.value)}</span>
+  if (typeof window.Chart === 'function') {
+    wrap.innerHTML = '<div class="chart-canvas-box"><canvas id="expense-doughnut-canvas"></canvas></div>';
+    const ctx = document.getElementById('expense-doughnut-canvas').getContext('2d');
+    expenseChartInstance = new window.Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: entries.map(x => x.label),
+        datasets: [{
+          data: entries.map(x => x.value),
+          backgroundColor: entries.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          hoverOffset: 4,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '66%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => ' ' + c.label + ': ' + fmt(c.raw) + ' (' + (total > 0 ? ((c.raw / total) * 100).toFixed(1) : 0) + '%)',
+            },
+          },
+        },
+      },
+    });
+  } else {
+    const max = entries[0].value;
+    wrap.innerHTML = entries.map((x, i) => `
+      <div class="chart-bar-row">
+        <div class="chart-bar-label">${x.label}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar-fill" style="width:${(x.value/max*100).toFixed(1)}%;background:${CHART_COLORS[i % CHART_COLORS.length]}">
+            <span>${fmt(x.value)}</span>
+          </div>
         </div>
-      </div>
-    </div>`).join('');
+      </div>`).join('');
+  }
 
   $('chart-legend').innerHTML = entries.map((x,i) => `
     <div class="legend-item">
-      <div class="legend-dot" style="background:${CHART_COLORS[i].split(',')[1].replace(')','').trim()}"></div>
+      <div class="legend-dot" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></div>
       ${x.label} (${total>0?((x.value/total)*100).toFixed(0):0}%)
     </div>`).join('');
 }
@@ -311,8 +349,59 @@ function renderExpenseChart(user) {
 function renderForecast(forecast) {
   if (!forecast || !forecast.length) return;
   const months = ['M+1','M+2','M+3','M+4','M+5','M+6'];
+  const container = $('forecast-bars');
+
+  if (forecastChartInstance) {
+    forecastChartInstance.destroy();
+    forecastChartInstance = null;
+  }
+
+  if (typeof window.Chart === 'function') {
+    container.innerHTML = '<div class="chart-canvas-box"><canvas id="forecast-bar-canvas"></canvas></div>';
+    const ctx = document.getElementById('forecast-bar-canvas').getContext('2d');
+    const maxVal = Math.max(...forecast);
+    forecastChartInstance = new window.Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [{
+          label: 'Projected Monthly Savings',
+          data: forecast,
+          backgroundColor: forecast.map(v => v === maxVal ? '#064e4b' : '#e2e8e8'),
+          hoverBackgroundColor: '#d8f846',
+          borderRadius: 8,
+          maxBarThickness: 32,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => ' ' + fmt(c.raw),
+            },
+          },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#708282', font: { weight: '600' } } },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#eef2f2' },
+            ticks: {
+              color: '#708282',
+              callback: (v) => '₹' + Number(v).toLocaleString('en-IN'),
+            },
+          },
+        },
+      },
+    });
+    return;
+  }
+
   const max = Math.max(...forecast, 1);
-  $('forecast-bars').innerHTML = forecast.map((val, i) => `
+  container.innerHTML = forecast.map((val, i) => `
     <div class="forecast-bar-wrap">
       <div class="forecast-val">${fmt(val)}</div>
       <div class="forecast-bar-col">

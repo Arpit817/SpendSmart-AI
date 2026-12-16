@@ -3,33 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SpendSmart AI — Your intelligent personal finance advisor. Analyze spending, get AI insights, and achieve your financial goals with India-focused advice." />
-  <title>SpendSmart AI App — Personal Finance Dashboard</title>
+  <meta name="description" content="SpendSmart AI — Personal finance dashboard, spending breakdown, savings forecast, and AI financial advisor." />
+  <title>SpendSmart AI — Personal Finance Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
 
-<!-- ─── BACKGROUND ORBS ───────────────────────────────────────────── -->
-<div class="bg-orb orb-1"></div>
-<div class="bg-orb orb-2"></div>
-<div class="bg-orb orb-3"></div>
-
-<!-- ─── SIDEBAR NAV ───────────────────────────────────────────────── -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
     <div class="brand-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 7h18v10H3z"></path>
         <path d="M16 12h.01"></path>
-        <path d="M3 9h18"></path>
+        <path d="M3 10h18"></path>
       </svg>
     </div>
     <div>
-      <div class="brand-name">SpendSmart AI</div>
-      <div class="brand-tag">AI Finance Advisor</div>
+      <div class="brand-name">SpendSmart</div>
+      <div class="brand-tag">Personal Finance</div>
     </div>
   </div>
 
@@ -37,8 +32,10 @@
     <button class="nav-btn active" data-section="dashboard" id="nav-dashboard">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5 12 3l9 7.5"></path>
-          <path d="M5 9.5V21h14V9.5"></path>
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
         </svg>
       </span>
       <span>Dashboard</span>
@@ -61,25 +58,22 @@
           <path d="M17 15V6"></path>
         </svg>
       </span>
-      <span>Analysis</span>
+      <span>Analytics</span>
     </button>
     <button class="nav-btn" data-section="chat" id="nav-chat">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="8" width="16" height="10" rx="2"></rect>
-          <path d="M12 4v4"></path>
-          <circle cx="9" cy="13" r="1"></circle>
-          <circle cx="15" cy="13" r="1"></circle>
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
       </span>
-      <span>AI Chat</span>
-      <span class="nav-badge" id="chat-badge" style="display:none">●</span>
+      <span>AI Advisor</span>
+      <span class="nav-badge" id="chat-badge" style="display:none">1</span>
     </button>
     <button class="nav-btn" data-section="history" id="nav-history">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-          <path d="M16 3v4M8 3v4M3 10h18"></path>
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
       </span>
       <span>History</span>
@@ -91,31 +85,32 @@
       <span class="status-dot"></span>
       <span class="status-text">Connecting…</span>
     </div>
-    <div class="session-id-label">Session ID</div>
+    <div class="session-id-label">Workspace Session</div>
     <div class="session-id-value" id="session-display">—</div>
   </div>
 </aside>
 
-<!-- ─── HAMBURGER (mobile) ─────────────────────────────────────────── -->
-<button class="hamburger" id="hamburger" aria-label="Toggle menu">☰</button>
+<header class="mobile-header">
+  <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+  <span class="mobile-title">SpendSmart AI</span>
+</header>
 
-<!-- ─── MAIN CONTENT ─────────────────────────────────────────────── -->
 <main class="main-content">
 
-  <!-- ══════════════════════════════════════════════ DASHBOARD ══ -->
+  <!-- DASHBOARD -->
   <section class="page active" id="page-dashboard">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Welcome back, <span id="dash-name">there</span> 👋</h1>
+        <h1 class="page-title">Dashboard</h1>
         <p class="page-subtitle" id="dashboard-subtitle">Here's your financial snapshot for this month</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" id="btn-quick-analyze">
-          <span class="btn-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m13 2-6 10h5l-1 10 6-10h-5z"></path>
-            </svg>
-          </span>
+        <div class="user-pill">
+          <span class="user-pill-avatar">S</span>
+          <span id="dash-name">there</span>
+        </div>
+        <button class="btn btn-lime" id="btn-quick-analyze">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-6 10h5l-1 10 6-10h-5z"></path></svg>
           Quick Analyze
         </button>
       </div>
@@ -123,131 +118,180 @@
 
     <div class="card onboarding-panel hidden" id="onboarding-panel" role="region" aria-labelledby="onboarding-title">
       <div class="card-header">
-        <h2 class="card-title" id="onboarding-title">Welcome to SpendSmart AI</h2>
+        <h2 class="card-title" id="onboarding-title">Set up your financial workspace</h2>
       </div>
-      <p class="onboarding-lead">Let’s set up your first personalized financial snapshot in three quick steps.</p>
+      <p class="onboarding-lead">Create your personalized monthly snapshot in three quick steps, or load sample data to explore.</p>
       <ol class="onboarding-steps">
-        <li>Add your monthly income and regular expenses.</li>
-        <li>Save your profile so we can calculate your baseline.</li>
-        <li>Run analysis to get AI recommendations, forecasts, and tips.</li>
+        <li>Add your monthly take-home income and regular expenses.</li>
+        <li>Save your profile to compute your baseline savings rate.</li>
+        <li>Run analysis for risk scoring, 6-month forecasts, and AI guidance.</li>
       </ol>
       <div class="onboarding-actions">
-        <button class="btn btn-primary" id="btn-start-onboarding">Go to profile form</button>
-        <button class="btn btn-ghost" id="btn-use-demo">Use demo data</button>
+        <button class="btn btn-lime" id="btn-start-onboarding">Go to profile form</button>
+        <button class="btn btn-ghost" id="btn-use-demo">Load demo data</button>
       </div>
     </div>
 
-    <!-- Quick Stats -->
-    <div class="stats-grid" id="dash-stats">
-      <div class="stat-card" id="stat-income">
-        <div class="stat-icon" style="background: linear-gradient(135deg,#10b981,#059669)">💼</div>
-        <div class="stat-body">
-          <div class="stat-label">Monthly Income</div>
-          <div class="stat-value" id="dash-income">₹—</div>
-        </div>
-      </div>
-      <div class="stat-card" id="stat-expenses">
-        <div class="stat-icon" style="background: linear-gradient(135deg,#f59e0b,#d97706)">🛒</div>
-        <div class="stat-body">
-          <div class="stat-label">Total Expenses</div>
-          <div class="stat-value" id="dash-expenses">₹—</div>
-        </div>
-      </div>
-      <div class="stat-card" id="stat-savings">
-        <div class="stat-icon" style="background: linear-gradient(135deg,#6366f1,#4f46e5)">💎</div>
-        <div class="stat-body">
-          <div class="stat-label">Monthly Savings</div>
-          <div class="stat-value" id="dash-savings">₹—</div>
-        </div>
-      </div>
-      <div class="stat-card" id="stat-health">
-        <div class="stat-icon" style="background: linear-gradient(135deg,#ec4899,#db2777)">🧠</div>
-        <div class="stat-body">
-          <div class="stat-label">AI Health Score</div>
-          <div class="stat-value" id="dash-health">—</div>
-        </div>
-      </div>
-    </div>
+    <!-- 2-Column Asymmetric Dashboard Shell -->
+    <div class="dash-shell">
+      <div class="dash-main">
+        <!-- 3 KPI Cards -->
+        <div class="stats-grid" id="dash-stats">
+          <div class="stat-card" id="stat-income">
+            <div class="stat-icon stat-icon-income" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-label">Monthly Income</div>
+              <div class="stat-value" id="dash-income">₹—</div>
+            </div>
+          </div>
 
-    <!-- Status Banner -->
-    <div class="status-banner hidden" id="status-banner">
-      <div class="banner-icon" id="banner-icon">🟢</div>
-      <div class="banner-content">
-        <div class="banner-title" id="banner-title">Financial Status</div>
-        <div class="banner-text" id="banner-text">Run an analysis to see your financial health.</div>
-      </div>
-      <div class="banner-badge" id="banner-badge">—</div>
-    </div>
+          <div class="stat-card" id="stat-expenses">
+            <div class="stat-icon stat-icon-expense" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-label">Total Expenses</div>
+              <div class="stat-value" id="dash-expenses">₹—</div>
+            </div>
+          </div>
 
-    <!-- Expense Breakdown & Forecast side-by-side -->
-    <div class="dashboard-grid" id="dashboard-grid">
-      <div class="card" id="expense-chart-card">
-        <div class="card-header">
-          <h2 class="card-title">Expense Breakdown</h2>
-          <span class="card-badge" id="chart-total">₹0</span>
-        </div>
-        <div class="chart-wrapper" id="expense-chart">
-          <div class="empty-chart">
-            <div class="empty-icon">📊</div>
-            <p>Enter your profile data to see the expense breakdown</p>
+          <div class="stat-card" id="stat-health">
+            <div class="stat-icon stat-icon-health" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-label">Health Score</div>
+              <div class="stat-value" id="dash-health">—</div>
+            </div>
           </div>
         </div>
-        <div class="chart-legend" id="chart-legend"></div>
-      </div>
 
-      <div class="card" id="forecast-card">
-        <div class="card-header">
-          <h2 class="card-title">6-Month Savings Forecast</h2>
-          <span class="card-badge">AI Projected</span>
+        <!-- Status Banner -->
+        <div class="status-banner hidden" id="status-banner">
+          <div class="banner-icon" id="banner-icon">●</div>
+          <div class="banner-content">
+            <div class="banner-title" id="banner-title">Financial Status</div>
+            <div class="banner-text" id="banner-text">Run an analysis to see your financial health.</div>
+          </div>
+          <div class="banner-badge" id="banner-badge">—</div>
         </div>
-        <div class="forecast-bars" id="forecast-bars">
-          <div class="empty-chart">
-            <div class="empty-icon">📈</div>
-            <p>Run analysis to see your savings forecast</p>
+
+        <!-- Charts Grid -->
+        <div class="dashboard-grid" id="dashboard-grid">
+          <div class="card" id="forecast-card">
+            <div class="card-header">
+              <h2 class="card-title">Money Flow (6M Forecast)</h2>
+              <span class="card-badge">Projected</span>
+            </div>
+            <div class="forecast-bars" id="forecast-bars">
+              <div class="empty-chart">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V9"/><path d="M17 15V6"/></svg>
+                </div>
+                <p>Run analysis to see your 6-month savings forecast</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="expense-chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Statistics (Expenses)</h2>
+              <span class="card-badge" id="chart-total">₹0</span>
+            </div>
+            <div class="chart-wrapper" id="expense-chart">
+              <div class="empty-chart">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+                <p>Enter your profile data to see the expense breakdown</p>
+              </div>
+            </div>
+            <div class="chart-legend" id="chart-legend"></div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Quick tips -->
-    <div class="card" id="tips-card">
-      <div class="card-header">
-        <h2 class="card-title">💡 Financial Tips</h2>
-      </div>
-      <div class="tips-grid" id="tips-grid">
-        <div class="tip-item">
-          <span class="tip-icon">💰</span>
-          <span>Build an emergency fund covering 6 months of expenses before investing.</span>
+      <!-- Right Rail (Wallet Card + Quick Actions + Tips) -->
+      <div class="dash-rail">
+        <div class="wallet-card" id="stat-savings">
+          <div class="wallet-top">
+            <div class="wallet-top-row">
+              <span>SpendSmart Wallet</span>
+              <span class="wallet-chip">Monthly</span>
+            </div>
+            <div class="wallet-holder">Personal Cashflow</div>
+            <div class="wallet-sub">50-30-20 Net Surplus</div>
+          </div>
+          <div class="wallet-bottom">
+            <div>
+              <div class="wallet-bottom-label">Monthly Savings</div>
+              <div class="wallet-amount" id="dash-savings">₹—</div>
+            </div>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
         </div>
-        <div class="tip-item">
-          <span class="tip-icon">📊</span>
-          <span>Use the 50-30-20 rule: 50% needs, 30% wants, 20% savings/investments.</span>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h2 class="card-title">Quick Actions</h2>
+          </div>
+          <div class="quick-actions-grid">
+            <button class="qa-btn" type="button" onclick="showSection('profile')">
+              <span class="qa-icon qa-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+              Profile
+            </button>
+            <button class="qa-btn" type="button" onclick="showSection('analysis')">
+              <span class="qa-icon qa-2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V9"/><path d="M17 15V6"/></svg></span>
+              Analyze
+            </button>
+            <button class="qa-btn" type="button" onclick="showSection('chat')">
+              <span class="qa-icon qa-3"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              Ask AI
+            </button>
+            <button class="qa-btn" type="button" onclick="showSection('history')">
+              <span class="qa-icon qa-4"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              History
+            </button>
+          </div>
         </div>
-        <div class="tip-item">
-          <span class="tip-icon">🏦</span>
-          <span>Automate savings via SIP on the 1st of every month — 'pay yourself first'.</span>
-        </div>
-        <div class="tip-item">
-          <span class="tip-icon">📑</span>
-          <span>Maximize your 80C deductions (₹1.5L limit) via PPF, ELSS, or Life Insurance.</span>
+
+        <div class="card" id="tips-card">
+          <div class="card-header">
+            <h2 class="card-title">Financial Guidelines</h2>
+          </div>
+          <div class="tips-grid" id="tips-grid">
+            <div class="tip-item">
+              <span class="tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Build a 6-month emergency fund before investing.</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Follow 50-30-20: 50% needs, 30% wants, 20% savings.</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Maximize 80C deductions (₹1.5L) via PPF or ELSS.</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════ PROFILE ══════ -->
+  <!-- PROFILE -->
   <section class="page" id="page-profile">
     <div class="page-header">
       <div>
         <h1 class="page-title">My Financial Profile</h1>
-        <p class="page-subtitle">Enter your income and expense details for AI-powered analysis</p>
+        <p class="page-subtitle">Enter your monthly income, expenses, and savings targets</p>
       </div>
     </div>
 
     <div class="profile-layout">
       <div class="card profile-card">
         <form id="profile-form" novalidate>
-          <!-- Personal -->
           <div class="form-section-title">Personal Details</div>
           <div class="form-row">
             <div class="form-group">
@@ -258,12 +302,11 @@
               <label class="form-label" for="inp-language">Preferred Language</label>
               <select class="form-input" id="inp-language">
                 <option value="en">English</option>
-                <option value="hi">हिंदी (Hindi)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
               </select>
             </div>
           </div>
 
-          <!-- Income -->
           <div class="form-section-title">Monthly Income (₹)</div>
           <div class="form-group">
             <label class="form-label" for="inp-income">Take-Home Income <span class="required">*</span></label>
@@ -273,18 +316,17 @@
             </div>
           </div>
 
-          <!-- Expenses -->
           <div class="form-section-title">Monthly Expenses (₹)</div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="inp-rent">🏠 Rent / Housing</label>
+              <label class="form-label" for="inp-rent">Rent / Housing</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-rent" placeholder="0" min="0" data-key="rent" />
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label" for="inp-food">🍽️ Food & Groceries</label>
+              <label class="form-label" for="inp-food">Food &amp; Groceries</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-food" placeholder="0" min="0" data-key="food" />
@@ -293,14 +335,14 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="inp-travel">🚌 Travel & Transport</label>
+              <label class="form-label" for="inp-travel">Travel &amp; Transport</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-travel" placeholder="0" min="0" data-key="travel" />
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label" for="inp-shopping">🛍️ Shopping</label>
+              <label class="form-label" for="inp-shopping">Shopping</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-shopping" placeholder="0" min="0" data-key="shopping" />
@@ -309,14 +351,14 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="inp-bills">⚡ Bills & Utilities</label>
+              <label class="form-label" for="inp-bills">Bills &amp; Utilities</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-bills" placeholder="0" min="0" data-key="bills" />
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label" for="inp-emi">🏦 EMI / Loan</label>
+              <label class="form-label" for="inp-emi">EMI / Loan</label>
               <div class="input-with-prefix">
                 <span class="input-prefix">₹</span>
                 <input class="form-input prefixed expense-input" type="number" id="inp-emi" placeholder="0" min="0" data-key="emi" />
@@ -324,14 +366,13 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="inp-others">💼 Other Expenses</label>
+            <label class="form-label" for="inp-others">Other Expenses</label>
             <div class="input-with-prefix">
               <span class="input-prefix">₹</span>
               <input class="form-input prefixed expense-input" type="number" id="inp-others" placeholder="0" min="0" data-key="others" />
             </div>
           </div>
 
-          <!-- Savings Goal -->
           <div class="form-section-title">Savings Goal (Optional)</div>
           <div class="form-row">
             <div class="form-group">
@@ -348,19 +389,17 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="inp-goal-desc">Goal Description</label>
-            <input class="form-input" type="text" id="inp-goal-desc" placeholder="e.g. New car, vacation, emergency fund" maxlength="100" />
+            <input class="form-input" type="text" id="inp-goal-desc" placeholder="e.g. Emergency fund, car, vacation" maxlength="100" />
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg" id="btn-save-profile">
-              <span class="btn-icon">💾</span>
-              <span class="btn-text">Save & Calculate</span>
+            <button type="submit" class="btn btn-lime btn-lg" id="btn-save-profile">
+              <span class="btn-text">SAVE &amp; CALCULATE</span>
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Live preview -->
       <div class="profile-preview">
         <div class="card preview-card">
           <div class="card-header">
@@ -392,80 +431,89 @@
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════ ANALYSIS ═════ -->
+  <!-- ANALYSIS -->
   <section class="page" id="page-analysis">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Financial Analysis</h1>
-        <p class="page-subtitle">AI-powered deep dive into your financial health</p>
+        <h1 class="page-title">Analytics &amp; Risk Report</h1>
+        <p class="page-subtitle">Deterministic risk evaluation paired with AI-generated summary</p>
       </div>
-      <button class="btn btn-primary" id="btn-run-analysis">
-        <span>🔍</span> Run Analysis
+      <button class="btn btn-lime" id="btn-run-analysis">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m13 2-6 10h5l-1 10 6-10h-5z"></path></svg>
+        Run Analysis
       </button>
     </div>
 
     <div class="analysis-placeholder" id="analysis-placeholder">
-      <div class="placeholder-icon">🔍</div>
+      <div class="placeholder-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V9"/><path d="M17 15V6"/></svg>
+      </div>
       <h2>Ready to Analyze</h2>
-      <p>Save your financial profile first, then click "Run Analysis" to get your complete AI-powered financial report.</p>
+      <p>Save your financial profile first, then click "Run Analysis" to generate your full financial report.</p>
       <button class="btn btn-primary" onclick="showSection('profile')">
         Set Up Profile →
       </button>
     </div>
 
     <div class="analysis-results hidden" id="analysis-results">
-      <!-- AI Summary -->
       <div class="card ai-summary-card" id="ai-summary-card">
         <div class="ai-summary-header">
-          <div class="ai-avatar">🤖</div>
+          <div class="ai-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
           <div>
             <div class="ai-label">AI Financial Summary</div>
-            <!-- <div class="ai-model" id="ai-model-label">Powered by Gemini</div> -->
           </div>
           <div class="analysis-status-badge" id="analysis-status-badge">Safe</div>
         </div>
         <p class="ai-summary-text" id="ai-summary-text"></p>
       </div>
 
-      <!-- Metric cards -->
       <div class="metrics-grid">
         <div class="metric-card">
-          <div class="metric-icon">🧠</div>
-          <div class="metric-label">ML Prediction</div>
+          <div class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="metric-label">Financial Risk Score</div>
           <div class="metric-value" id="met-ml">—</div>
           <div class="metric-sub" id="met-ml-conf">—% confidence</div>
         </div>
         <div class="metric-card">
-          <div class="metric-icon">📊</div>
+          <div class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </div>
           <div class="metric-label">Spending Ratio</div>
           <div class="metric-value" id="met-ratio">—</div>
           <div class="metric-sub">of income</div>
         </div>
         <div class="metric-card">
-          <div class="metric-icon">🏦</div>
+          <div class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
           <div class="metric-label">EMI Risk</div>
           <div class="metric-value" id="met-emi">—</div>
           <div class="metric-sub" id="met-emi-ratio">—% of income</div>
         </div>
         <div class="metric-card">
-          <div class="metric-icon">🆘</div>
+          <div class="metric-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
           <div class="metric-label">Emergency Fund</div>
           <div class="metric-value" id="met-emerg">—</div>
           <div class="metric-sub" id="met-emerg-months">— months to save</div>
         </div>
       </div>
 
-      <!-- Recommendations & Tips -->
       <div class="recs-tips-grid">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 Budget Recommendations</h2>
+            <h2 class="card-title">Budget Recommendations</h2>
           </div>
           <div class="recs-list" id="recs-list"></div>
         </div>
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🌟 Financial Tips</h2>
+            <h2 class="card-title">Actionable Financial Tips</h2>
           </div>
           <div class="tips-list" id="tips-list"></div>
         </div>
@@ -474,64 +522,54 @@
 
     <div class="analysis-loading hidden" id="analysis-loading">
       <div class="loader-ring"></div>
-      <p>Gemini AI is analyzing your finances…</p>
+      <p>SpendSmart AI is analyzing your financial data…</p>
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════ CHAT ═════════ -->
+  <!-- CHAT -->
   <section class="page" id="page-chat">
     <div class="page-header">
       <div>
-        <h1 class="page-title">AI Financial Chat</h1>
-        <p class="page-subtitle">Ask anything about budgeting, savings & investments</p>
+        <h1 class="page-title">AI Finance Advisor</h1>
+        <p class="page-subtitle">Ask budgeting, savings, or tax questions tailored to your profile</p>
       </div>
-      <button class="btn btn-ghost" id="btn-clear-chat">🗑️ Clear Chat</button>
+      <button class="btn btn-ghost" id="btn-clear-chat">Clear Chat</button>
     </div>
 
-    <div class="chat-container">
-      <div class="chat-messages" id="chat-messages">
-        <div class="chat-bubble assistant-bubble">
-          <div class="bubble-avatar">🤖</div>
-          <div class="bubble-content">
-            <div class="bubble-text">Namaste! 🙏 I'm SpendSmart AI, your personal finance advisor. I can help you with budgeting, savings strategies, EMI analysis, tax-saving tips, and more — tailored for Indian users.<br><br>How can I help you today?</div>
-            <div class="bubble-time">Now</div>
-          </div>
-        </div>
-      </div>
+    <div class="chat-layout">
+      <div class="chat-messages" id="chat-messages"></div>
 
       <div class="chat-suggestions" id="chat-suggestions">
-        <button class="suggestion-chip" data-msg="How can I save more money this month?">💰 Save more money</button>
-        <button class="suggestion-chip" data-msg="What is the 50-30-20 rule?">📊 50-30-20 rule</button>
-        <button class="suggestion-chip" data-msg="How should I invest my savings in India?">📈 Investing in India</button>
-        <button class="suggestion-chip" data-msg="How do I build an emergency fund?">🆘 Emergency fund</button>
-        <button class="suggestion-chip" data-msg="Explain 80C tax deductions">📑 80C Tax savings</button>
-        <button class="suggestion-chip" data-msg="What are the best SIP mutual funds for beginners?">🏦 Best SIP funds</button>
+        <button class="suggestion-chip" data-msg="How should I invest my savings in India?">Investing in India</button>
+        <button class="suggestion-chip" data-msg="How do I build an emergency fund?">Emergency fund</button>
+        <button class="suggestion-chip" data-msg="Explain 80C tax deductions">80C Tax savings</button>
+        <button class="suggestion-chip" data-msg="What are the best SIP mutual funds for beginners?">SIP basics</button>
       </div>
 
       <div class="chat-input-area">
         <div class="chat-lang-toggle">
           <button class="lang-btn active" id="lang-en" data-lang="en">EN</button>
-          <button class="lang-btn" id="lang-hi" data-lang="hi">हि</button>
+          <button class="lang-btn" id="lang-hi" data-lang="hi">हिन्दी</button>
         </div>
         <div class="chat-input-wrap">
           <textarea class="chat-textarea" id="chat-input" placeholder="Ask about budgeting, savings, investments…" rows="1" maxlength="2000"></textarea>
           <button class="chat-send-btn" id="chat-send-btn" aria-label="Send message">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
         </div>
-        <div class="chat-disclaimer">⚠️ AI-generated advice for educational purposes only. Consult a SEBI-registered advisor for major decisions.</div>
+        <div class="chat-disclaimer">AI-generated advice for educational purposes only. Consult a SEBI-registered advisor for major decisions.</div>
       </div>
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════ HISTORY ══════ -->
+  <!-- HISTORY -->
   <section class="page" id="page-history">
     <div class="page-header">
       <div>
         <h1 class="page-title">Report History</h1>
         <p class="page-subtitle">All your past financial analyses</p>
       </div>
-      <button class="btn btn-ghost" id="btn-refresh-history">🔄 Refresh</button>
+      <button class="btn btn-ghost" id="btn-refresh-history">Refresh</button>
     </div>
 
     <div class="history-loading hidden" id="history-loading">
@@ -539,9 +577,11 @@
       <p>Loading your reports…</p>
     </div>
     <div class="history-empty hidden" id="history-empty">
-      <div class="placeholder-icon">📅</div>
+      <div class="placeholder-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
       <h2>No Reports Yet</h2>
-      <p>Run your first financial analysis to see reports here.</p>
+      <p>Run your first financial analysis to see saved reports here.</p>
       <button class="btn btn-primary" onclick="showSection('analysis')">Go to Analysis →</button>
     </div>
     <div class="history-list" id="history-list"></div>
@@ -551,23 +591,21 @@
     <p>© <span id="current-year"></span> SpendSmart AI</p>
     <nav aria-label="Product links">
       <a href="/">Website</a>
-      <a href="/app">App</a>
+      <a href="/app">Workspace</a>
       <a href="#page-profile" onclick="showSection('profile');return false;">Profile</a>
-      <a href="#page-analysis" onclick="showSection('analysis');return false;">Analysis</a>
+      <a href="#page-analysis" onclick="showSection('analysis');return false;">Analytics</a>
     </nav>
   </footer>
 
 </main>
 
-<!-- ─── TOAST CONTAINER ─────────────────────────────────────────────── -->
 <div class="toast-container" id="toast-container"></div>
 
-<!-- ─── REPORT MODAL ────────────────────────────────────────────────── -->
 <div class="modal-overlay hidden" id="report-modal">
   <div class="modal">
     <div class="modal-header">
       <h2 class="modal-title" id="modal-title">Report Details</h2>
-      <button class="modal-close" id="modal-close">✕</button>
+      <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
   </div>
