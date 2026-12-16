@@ -28,11 +28,7 @@ const { resolveAuth } = require("./middleware/authMiddleware");
 // ── Create Express App ─────────────────────────────────────────────────────
 const app = express();
 
-// Force Vercel to wait for the database connection on every request
-app.use(async (req, res, next) => {
-  await connectDB();
-  next();
-});
+// Database readiness is enforced on /api routes below
 
 // Static files will be registered after security middleware below
 
@@ -98,14 +94,27 @@ const chatLimiter = rateLimit({
 app.use("/api/chat", chatLimiter);
 
 // ── Health Check ───────────────────────────────────────────────────────────
+// Liveness check
 app.get("/health", (req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
   res.status(200).json({
     success: true,
     message: "SpendSmart AI API is running 🚀",
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV,
     aiProvider: process.env.AI_PROVIDER || "gemini",
+    database: dbConnected ? "connected" : "disconnected",
   });
+});
+
+// Readiness check (503 if DB unreachable)
+app.get("/ready", async (req, res) => {
+  try {
+    await connectDB();
+    return res.status(200).json({ success: true, database: "connected" });
+  } catch (err) {
+    return res.status(503).json({ success: false, database: "disconnected", message: err.message });
+  }
 });
 
 // ── Static Files & Frontend Root (after security middleware) ──────────────
@@ -138,6 +147,14 @@ app.get('/register', pageLimiter, (req, res) => {
   res.sendFile(path.join(__dirname, '../../public/register.html'));
 });
 
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({ success: false, message: "Database service unavailable" });
+  }
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/user", resolveAuth, userRoutes);
 app.use("/api/analysis", resolveAuth, analysisRoutes);

@@ -43,6 +43,18 @@ const UserSchema = new mongoose.Schema(
       index: true,
     },
 
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
+    },
+    passwordHash: {
+      type: String,
+      select: false,
+    },
+
     // Optional display name
     name: {
       type: String,
