@@ -19,6 +19,7 @@ const userRoutes = require("./routes/userRoutes");
 const analysisRoutes = require("./routes/analysisRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const historyRoutes = require("./routes/historyRoutes");
+const transactionRoutes = require("./routes/transactionRoutes");
 
 
 // ── Create Express App ─────────────────────────────────────────────────────
@@ -131,6 +132,7 @@ app.use("/api/user", userRoutes);
 app.use("/api/analysis", analysisRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/history", historyRoutes);
+app.use("/api/transactions", transactionRoutes);
 
 // ── API Index ──────────────────────────────────────────────────────────────
 app.get("/api", (req, res) => {
