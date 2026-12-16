@@ -89,7 +89,7 @@ async function checkHealth() {
       txt.textContent = 'API Connected ✓';
     }
   } catch {
-    document.querySelector('.status-text').textContent = 'API Offline';
+    const st = document.querySelector('.status-text'); if (st) st.textContent = 'API Offline';
   }
 }
 checkHealth();
