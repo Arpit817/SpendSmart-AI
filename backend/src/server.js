@@ -2,7 +2,7 @@
  * server.js — SpendSmart AI Express Application Entry Point
  */
 
-require("dotenv").config(); // loads backend/.env
+require("dotenv").config({ path: require("path").join(__dirname, "../.env") }); // loads backend/.env
 
 const express = require("express");
 const path = require("path");
@@ -20,6 +20,8 @@ const analysisRoutes = require("./routes/analysisRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const historyRoutes = require("./routes/historyRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
+const authRoutes = require("./routes/authRoutes");
+const { resolveAuth } = require("./middleware/authMiddleware");
 
 
 // ── Create Express App ─────────────────────────────────────────────────────
@@ -128,11 +130,19 @@ app.get('/app/*', pageLimiter, (req, res) => {
 });
 
 // ── API Routes ─────────────────────────────────────────────────────────────
-app.use("/api/user", userRoutes);
-app.use("/api/analysis", analysisRoutes);
-app.use("/api/chat", chatRoutes);
-app.use("/api/history", historyRoutes);
-app.use("/api/transactions", transactionRoutes);
+app.get('/login', pageLimiter, (req, res) => {
+  res.sendFile(path.join(__dirname, '../../public/login.html'));
+});
+app.get('/register', pageLimiter, (req, res) => {
+  res.sendFile(path.join(__dirname, '../../public/register.html'));
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/user", resolveAuth, userRoutes);
+app.use("/api/analysis", resolveAuth, analysisRoutes);
+app.use("/api/chat", resolveAuth, chatRoutes);
+app.use("/api/history", resolveAuth, historyRoutes);
+app.use("/api/transactions", resolveAuth, transactionRoutes);
 
 // ── API Index ──────────────────────────────────────────────────────────────
 app.get("/api", (req, res) => {
