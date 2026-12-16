@@ -30,7 +30,8 @@ const chat = async (req, res, next) => {
       const expensesObj = user.expenses.toObject
         ? user.expenses.toObject()
         : { ...user.expenses };
-      const analysis = runFinancialAnalysis(user.income, expensesObj, {});
+      const goalObj = user.savingsGoal?.toObject ? user.savingsGoal.toObject() : { ...(user.savingsGoal || {}) };
+      const analysis = runFinancialAnalysis(user.income, expensesObj, goalObj);
       financialContext = {
         income: user.income,
         totalExpenses: analysis.totalExpenses,

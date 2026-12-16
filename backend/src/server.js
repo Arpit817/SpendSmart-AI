@@ -23,7 +23,7 @@ const transactionRoutes = require("./routes/transactionRoutes");
 
 
 // ── Create Express App ─────────────────────────────────────────────────────
-const app = express(); // <--- MOVE THIS UP HERE
+const app = express();
 
 // Force Vercel to wait for the database connection on every request
 app.use(async (req, res, next) => {
