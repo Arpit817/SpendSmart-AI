@@ -53,6 +53,16 @@
       </span>
       <span>Transactions</span>
     </button>
+    <button class="nav-btn" data-section="budgets" id="nav-budgets">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="6"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+      </span>
+      <span>Budgets &amp; Goals</span>
+    </button>
     <button class="nav-btn" data-section="profile" id="nav-profile">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -405,6 +415,88 @@
             <tr><td colspan="5" class="tx-empty-cell">Loading transactions…</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- BUDGETS & GOALS -->
+  <section class="page" id="page-budgets">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Budgets &amp; Goals</h1>
+        <p class="page-subtitle">Compare your monthly category limits against actual logged transactions</p>
+      </div>
+      <button class="btn btn-ghost" id="btn-refresh-budgets" type="button">Refresh</button>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom: 18px;">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-income" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Total Monthly Budget</div>
+          <div class="stat-value" id="bdg-total-limit">₹0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-expense" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Spent This Month (Ledger)</div>
+          <div class="stat-value" id="bdg-total-spent">₹0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-health" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Budget Remaining</div>
+          <div class="stat-value" id="bdg-total-rem">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-layout">
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Category Budget Progress</h2>
+            <span class="card-badge" id="bdg-month-badge">—</span>
+          </div>
+          <div class="bdg-list" id="bdg-progress-list">
+            <p style="color:var(--text-muted);font-size:13.5px;">Loading budgets…</p>
+          </div>
+        </div>
+
+        <div class="card" id="bdg-goal-card">
+          <div class="card-header">
+            <h2 class="card-title">Savings Goal Target</h2>
+            <button class="btn btn-ghost" type="button" onclick="showSection('profile')" style="padding:5px 10px;font-size:12px;">Edit Goal</button>
+          </div>
+          <div id="bdg-goal-body">
+            <p style="color:var(--text-muted);font-size:13.5px;">Set a savings goal in My Profile to track it here.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Set Monthly Limits (₹)</h2>
+        </div>
+        <form id="budget-form" novalidate>
+          <div class="form-group"><label class="form-label" for="bdg-inp-rent">Rent / Housing</label><input class="form-input bdg-input" type="number" id="bdg-inp-rent" data-cat="rent" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-food">Food &amp; Groceries</label><input class="form-input bdg-input" type="number" id="bdg-inp-food" data-cat="food" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-travel">Travel</label><input class="form-input bdg-input" type="number" id="bdg-inp-travel" data-cat="travel" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-shopping">Shopping</label><input class="form-input bdg-input" type="number" id="bdg-inp-shopping" data-cat="shopping" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-bills">Bills &amp; Utilities</label><input class="form-input bdg-input" type="number" id="bdg-inp-bills" data-cat="bills" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-emi">EMI / Loan</label><input class="form-input bdg-input" type="number" id="bdg-inp-emi" data-cat="emi" min="0" placeholder="0" /></div>
+          <div class="form-group"><label class="form-label" for="bdg-inp-others">Others</label><input class="form-input bdg-input" type="number" id="bdg-inp-others" data-cat="others" min="0" placeholder="0" /></div>
+          <button class="btn btn-lime btn-lg" type="submit" id="btn-save-budgets">SAVE BUDGET LIMITS</button>
+        </form>
       </div>
     </div>
   </section>

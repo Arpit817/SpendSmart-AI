@@ -130,6 +130,7 @@ function showSection(name) {
   if (name === 'dashboard') setOnboardingState(!state.hasProfile);
   if (name === 'history') loadHistory();
   if (name === 'transactions') loadTransactions();
+  if (name === 'budgets') loadBudgets();
   // Close mobile sidebar
   $('sidebar').classList.remove('open');
 }
@@ -924,4 +925,89 @@ $('btn-export-csv')?.addEventListener('click', () => {
   a.download = 'spendsmart-transactions.csv';
   a.click();
   URL.revokeObjectURL(a.href);
+});
+
+// ── Budgets & Goals ──────────────────────────────────────────────────────────
+async function loadBudgets() {
+  const listEl = $('bdg-progress-list');
+  if (!listEl) return;
+  try {
+    const r = await fetch(`${API}/budgets?sessionId=${encodeURIComponent(SESSION_ID)}`);
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.message || 'Failed to load budgets');
+    const d = json.data;
+
+    $('bdg-total-limit').textContent = fmt(d.totalLimit);
+    $('bdg-total-spent').textContent = fmt(d.totalSpent);
+    $('bdg-total-rem').textContent = fmt(d.totalRemaining);
+    $('bdg-month-badge').textContent = d.month || 'This Month';
+
+    (d.categories || []).forEach(c => {
+      const inp = document.querySelector(`.bdg-input[data-cat="${c.category}"]`);
+      if (inp) inp.value = c.limit || '';
+    });
+
+    const activeCats = (d.categories || []).filter(c => c.limit > 0 || c.spent > 0);
+    if (!activeCats.length) {
+      listEl.innerHTML = '<p style="color:var(--text-muted);font-size:13.5px;">No budget limits or monthly expenses yet. Set limits on the right or add transactions.</p>';
+    } else {
+      listEl.innerHTML = activeCats.map(c => {
+        const w = c.limit > 0 ? Math.min(100, c.percentUsed) : 100;
+        const label = c.limit > 0 ? `${fmt(c.spent)} / ${fmt(c.limit)} (${c.percentUsed}%)` : `${fmt(c.spent)} spent (no limit)`;
+        return `
+          <div class="bdg-item">
+            <div class="bdg-row">
+              <span class="bdg-cat">${esc(c.category)}</span>
+              <span class="bdg-nums">${esc(label)}</span>
+            </div>
+            <div class="bdg-track"><div class="bdg-fill ${esc(c.status)}" style="width:${w}%"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    const g = d.savingsGoal || {};
+    const goalBody = $('bdg-goal-body');
+    if (g.targetAmount > 0) {
+      const reqMonthly = Math.ceil(g.targetAmount / Math.max(1, g.targetMonths || 12));
+      goalBody.innerHTML = `
+        <div class="bdg-item">
+          <div class="bdg-row">
+            <span class="bdg-cat">${esc(g.description || 'Savings Target')}</span>
+            <span class="bdg-nums">${fmt(g.targetAmount)} in ${esc(g.targetMonths || 12)} mo</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);">Required monthly savings: <strong style="color:var(--pine-dark);">${fmt(reqMonthly)}/month</strong></div>
+        </div>`;
+    } else {
+      goalBody.innerHTML = '<p style="color:var(--text-muted);font-size:13.5px;">No savings goal set yet. Add one in My Profile.</p>';
+    }
+  } catch (err) {
+    listEl.innerHTML = '<p style="color:var(--danger);font-size:13.5px;">Could not load budgets.</p>';
+  }
+}
+
+$('btn-refresh-budgets')?.addEventListener('click', loadBudgets);
+
+$('budget-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('btn-save-budgets');
+  btn.disabled = true;
+  const limits = {};
+  document.querySelectorAll('.bdg-input').forEach(inp => {
+    limits[inp.dataset.cat] = parseFloat(inp.value) || 0;
+  });
+  try {
+    const r = await fetch(`${API}/budgets`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID, limits }),
+    });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.message || 'Failed to save budgets');
+    toast('Monthly budgets saved', 'success');
+    await loadBudgets();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
 });
