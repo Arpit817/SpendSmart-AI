@@ -121,7 +121,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 $('hamburger').addEventListener('click', () => $('sidebar').classList.toggle('open'));
 
 // ── Session display ─────────────────────────────────────────────────────────
-$('session-display').textContent = SESSION_ID.slice(0, 22) + '…';
+if ($('session-display')) $('session-display').textContent = SESSION_ID.slice(0, 22) + '…';
 
 // ── Health Check ────────────────────────────────────────────────────────────
 async function checkHealth() {
