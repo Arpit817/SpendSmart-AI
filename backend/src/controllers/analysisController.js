@@ -13,7 +13,7 @@ const { generateAIResponse } = require("../services/aiService");
 // ── GET /api/analysis ──────────────────────────────────────────────────────
 const getAnalysis = async (req, res, next) => {
   try {
-    const { sessionId } = req.query;
+    const sessionId = req.body?.sessionId || req.query?.sessionId;
     if (!sessionId) {
       return res.status(400).json({ success: false, message: "sessionId is required" });
     }
@@ -26,6 +26,36 @@ const getAnalysis = async (req, res, next) => {
 
     const expensesObj = user.expenses.toObject ? user.expenses.toObject() : { ...user.expenses };
     const savingsGoalObj = user.savingsGoal.toObject ? user.savingsGoal.toObject() : { ...user.savingsGoal };
+
+    // Deduplicate accidental repeated GET refreshes within 60s
+    if (req.method === "GET") {
+      const existingRecent = await FinancialReport.findOne({
+        sessionId,
+        createdAt: { $gte: new Date(Date.now() - 60 * 1000) },
+      }).sort({ createdAt: -1 }).lean();
+      if (existingRecent) {
+        return res.status(200).json({
+          success: true,
+          message: "Cached recent financial analysis",
+          data: {
+            user: {
+              name: user.name,
+              income: user.income,
+              expenses: expensesObj,
+              savingsGoal: savingsGoalObj,
+              language: user.language,
+            },
+            analysis: {
+              ...existingRecent.analysis,
+              budgetRecommendations: existingRecent.budgetRecommendations,
+              financialTips: existingRecent.financialTips,
+            },
+            aiSummary: existingRecent.aiSummary,
+            reportId: existingRecent._id,
+          },
+        });
+      }
+    }
 
     // Run full financial engine
     const analysis = runFinancialAnalysis(user.income, expensesObj, savingsGoalObj);

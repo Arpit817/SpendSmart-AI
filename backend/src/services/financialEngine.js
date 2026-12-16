@@ -146,6 +146,10 @@ const getSavingsForecast = (income, totalExpenses) => {
 // ── 7. Budget Recommendations ──────────────────────────────────────────────
 const getBudgetRecommendations = (income, expenses = {}) => {
   const recs = [];
+  if (!income || income <= 0) {
+    recs.push("Add a positive monthly take-home income to compute 50-30-20 budget ratios.");
+    return recs;
+  }
   const totalExpenses = getTotalExpenses(expenses);
   const spendingRatio = income > 0 ? totalExpenses / income : 1;
 

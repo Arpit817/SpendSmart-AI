@@ -10,6 +10,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
+const mongoose = require("mongoose");
 
 const connectDB = require("./config/db");
 const { globalErrorHandler, notFound } = require("./middleware/errorHandler");
@@ -181,7 +182,7 @@ app.use(notFound);
 app.use(globalErrorHandler);
 
 // ── Start Server ───────────────────────────────────────────────────────────
-if (process.env.NODE_ENV !== "production") {
+if (require.main === module && process.env.NODE_ENV !== "production") {
   const PORT = parseInt(process.env.PORT) || 5000;
   app.listen(PORT, () => {
     console.log(`\n🚀 SpendSmart AI Backend running locally on port ${PORT}`);
