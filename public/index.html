@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SpendSmart AI helps you understand income, spending, savings forecasts, and AI-driven recommendations in one focused personal finance workspace." />
-  <title>SpendSmart AI — Smarter Personal Finance Decisions</title>
+  <meta name="description" content="SpendSmart AI helps you understand income, spending, savings forecasts, and India-focused financial recommendations in one clean personal finance workspace." />
+  <title>SpendSmart AI — Personal Finance &amp; AI Planning Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
@@ -15,20 +15,21 @@
     <div class="container nav-wrap">
       <a href="/" class="brand" aria-label="SpendSmart AI home">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 7h18v10H3z"></path>
             <path d="M16 12h.01"></path>
-            <path d="M3 9h18"></path>
+            <path d="M3 10h18"></path>
           </svg>
         </span>
-        <span>SpendSmart AI</span>
+        <span class="brand-name">SpendSmart AI</span>
       </a>
+
       <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="#how-it-works">How it works</a>
-        <a href="#trust">Trust & privacy</a>
-        <a class="btn btn-ghost" href="/app">Open app</a>
+        <a href="#trust">Privacy</a>
+        <a class="btn btn-pine" href="/app">Open App</a>
       </nav>
     </div>
   </header>
@@ -37,78 +38,168 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="eyebrow">Personal finance clarity, powered by AI</p>
-          <h1>Understand your money habits and make better monthly decisions.</h1>
-          <p class="hero-copy">SpendSmart AI combines your profile, spending analysis, goal planning, and an AI finance chat assistant into one practical dashboard.</p>
+          <h1>Get smart with your monthly money &amp; savings.</h1>
+          <p class="hero-copy">SpendSmart AI combines deterministic budget math, 6-month savings projections, and an India-aware AI advisor into one clean personal finance dashboard.</p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="/app">Start your financial workspace</a>
-            <a class="btn btn-ghost" href="/app?demo=1">Try demo experience</a>
+            <a class="btn btn-lime" href="/app">OPEN WORKSPACE</a>
+            <a class="btn btn-ghost" href="/app?demo=1">Try Live Demo</a>
+          </div>
+          <div class="hero-meta">
+            <span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              50-30-20 &amp; EMI Risk Engine
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              English &amp; Hindi AI Advisor
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              80C, PPF &amp; NPS Context
+            </span>
           </div>
         </div>
-        <div class="hero-card" aria-label="SpendSmart summary preview">
-          <h2>What you get</h2>
-          <ul>
-            <li>Live dashboard with income, expenses, and savings snapshot</li>
-            <li>AI analysis with forecast, recommendations, and financial tips</li>
-            <li>AI chat for budgeting and planning questions</li>
-            <li>Goal tracking inputs and saved report history</li>
-          </ul>
+
+        <!-- Pine & Lime Showcase -->
+        <div class="showcase-panel" aria-label="Interactive SpendSmart workspace preview">
+          <div class="showcase-top">
+            <span class="showcase-label">Live Snapshot Preview</span>
+            <div class="preset-tabs" role="tablist" aria-label="Sample profiles">
+              <button class="preset-btn active" data-preset="salaried" type="button">Salaried ₹75k</button>
+              <button class="preset-btn" data-preset="metro" type="button">Metro ₹1.2L</button>
+              <button class="preset-btn" data-preset="student" type="button">Starter ₹30k</button>
+            </div>
+          </div>
+
+          <div class="showcase-card">
+            <div class="wallet-strip">
+              <div>
+                <div class="wallet-strip-label">Net Monthly Savings</div>
+                <div class="wallet-strip-val num" id="pv-savings">₹31,500</div>
+              </div>
+              <span class="wallet-strip-badge" id="pv-badge">Safe · 42% Saved</span>
+            </div>
+
+            <div class="preview-kpis">
+              <div class="kpi-box">
+                <div class="kpi-label">Monthly Income</div>
+                <div class="kpi-val num" id="pv-income">₹75,000</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Total Expenses</div>
+                <div class="kpi-val num" id="pv-expenses">₹43,500</div>
+              </div>
+            </div>
+
+            <div class="alloc-bar" aria-hidden="true">
+              <div class="seg-needs" id="pv-bar-needs" style="width: 41%"></div>
+              <div class="seg-wants" id="pv-bar-wants" style="width: 17%"></div>
+              <div class="seg-save" id="pv-bar-save" style="width: 42%"></div>
+            </div>
+            <div class="alloc-legend">
+              <span><i class="dot" style="background:#064e4b"></i> Needs <strong class="num" id="pv-needs">41%</strong></span>
+              <span><i class="dot" style="background:#94a3b8"></i> Wants <strong class="num" id="pv-wants">17%</strong></span>
+              <span><i class="dot" style="background:#b8d91c"></i> Savings <strong class="num" id="pv-save">42%</strong></span>
+            </div>
+          </div>
+
+          <div class="showcase-insight" id="pv-insight">
+            <strong>AI Insight:</strong> With ₹31,500/month saved, you can build a 6-month emergency fund (₹2,61,000) in 9 months and allocate surplus toward Section 80C ELSS or PPF.
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="features" class="section">
+    <section id="features" class="section section-alt">
       <div class="container">
-        <h2>Built for practical monthly money management</h2>
+        <div class="section-head">
+          <h2>Built for practical monthly money management</h2>
+          <p>Deterministic financial calculations paired with contextual AI guidance—no spreadsheets required.</p>
+        </div>
         <div class="feature-grid">
           <article class="feature-card">
-            <h3>Finance dashboard</h3>
-            <p>Track total income, categorized expenses, savings, and profile-driven insights in one place.</p>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V9"/><path d="M17 15V6"/></svg>
+            </div>
+            <h3>Visual Expense Breakdown</h3>
+            <p>Track income, categorized monthly spending, and net savings rate with interactive Chart.js visualizations.</p>
           </article>
+
           <article class="feature-card">
-            <h3>AI analysis report</h3>
-            <p>Generate deeper analysis including risk status, savings forecast, emergency-fund insights, and recommendations.</p>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Risk &amp; EMI Thresholds</h3>
+            <p>Automatically flags overspending above 80%, EMI burdens above 35%, and emergency-fund timelines.</p>
           </article>
+
           <article class="feature-card">
-            <h3>AI chat support</h3>
-            <p>Ask questions about budgeting, savings strategy, and financial planning in a conversational format.</p>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Context-Aware AI Advisor</h3>
+            <p>Ask budgeting or tax-planning questions in English or Hindi—every reply uses your real financial snapshot.</p>
           </article>
+
           <article class="feature-card">
-            <h3>Goals and report history</h3>
-            <p>Define savings goals and revisit previous analysis reports to monitor direction over time.</p>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3>6-Month Forecast &amp; History</h3>
+            <p>Project your savings trajectory and revisit past financial reports stored in your workspace history.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="how-it-works" class="section section-alt">
+    <section id="how-it-works" class="section">
       <div class="container">
-        <h2>How it works</h2>
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>Go from raw monthly numbers to an actionable savings plan in under two minutes.</p>
+        </div>
         <div class="steps-grid">
-          <article>
-            <h3>1) Complete your profile</h3>
-            <p>Add monthly income, key expense categories, and optional savings goals.</p>
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>Enter your monthly profile</h3>
+            <p>Add take-home income, rent, food, EMIs, discretionary spends, and an optional savings target.</p>
           </article>
-          <article>
-            <h3>2) Run AI analysis</h3>
-            <p>SpendSmart evaluates your spending ratio, forecast, and budget posture.</p>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>Run financial analysis</h3>
+            <p>SpendSmart computes your spending ratio, EMI risk, emergency buffer, and 6-month forecast.</p>
           </article>
-          <article>
-            <h3>3) Follow recommendations</h3>
-            <p>Use recommendations and chat guidance to act on your next best financial steps.</p>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>Chat &amp; refine your plan</h3>
+            <p>Use the AI advisor to explore tax-saving options (PPF, ELSS, NPS) or trim high-spend categories.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="trust" class="section">
-      <div class="container trust-card">
-        <h2>Trust, privacy, and responsible AI</h2>
-        <ul>
-          <li>Your app session uses an anonymous browser session ID.</li>
-          <li>Backend APIs include security middleware such as rate limiting and HTTP protections.</li>
-          <li>AI responses are guidance for education and planning, not a substitute for licensed financial advice.</li>
-        </ul>
+    <section id="trust" class="section section-alt">
+      <div class="container">
+        <div class="trust-card">
+          <div>
+            <h2>Responsible AI &amp; Privacy by Design</h2>
+            <p>SpendSmart AI separates deterministic financial math from AI commentary so your numbers stay accurate and grounded.</p>
+          </div>
+          <ul class="trust-list">
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>No guaranteed return claims or speculative stock/crypto picks.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Rate-limited, Helmet-secured APIs with schema validation on every request.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Educational guidance only—major decisions should involve a SEBI-registered advisor.</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   </main>
@@ -118,8 +209,8 @@
       <p>© <span id="year"></span> SpendSmart AI</p>
       <nav aria-label="Footer navigation">
         <a href="/">Home</a>
-        <a href="/app">App</a>
-        <a href="#features">Features</a>
+        <a href="/app">Workspace</a>
+        <a href="/app?demo=1">Live Demo</a>
       </nav>
     </div>
   </footer>
@@ -133,6 +224,63 @@
       siteNav.classList.toggle('open');
     });
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    const PRESETS = {
+      salaried: {
+        income: '₹75,000',
+        expenses: '₹43,500',
+        savings: '₹31,500',
+        needs: 41,
+        wants: 17,
+        save: 42,
+        badge: 'Safe · 42% Saved',
+        warn: false,
+        insight: '<strong>AI Insight:</strong> With ₹31,500/month saved, you can build a 6-month emergency fund (₹2,61,000) in 9 months and allocate surplus toward Section 80C ELSS or PPF.'
+      },
+      metro: {
+        income: '₹1,20,000',
+        expenses: '₹99,600',
+        savings: '₹20,400',
+        needs: 56,
+        wants: 27,
+        save: 17,
+        badge: 'Caution · 17% Saved',
+        warn: true,
+        insight: '<strong>AI Insight:</strong> Essential needs &amp; EMIs consume 56% of income. Trimming discretionary shopping by ₹6,000/month lifts your savings rate above the 20% benchmark.'
+      },
+      student: {
+        income: '₹30,000',
+        expenses: '₹21,000',
+        savings: '₹9,000',
+        needs: 50,
+        wants: 20,
+        save: 30,
+        badge: 'On Track · 30% Saved',
+        warn: false,
+        insight: '<strong>AI Insight:</strong> Strong 30% savings discipline! Start a ₹3,000/month liquid emergency reserve before beginning a long-term index SIP.'
+      }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        document.getElementById('pv-income').textContent = p.income;
+        document.getElementById('pv-expenses').textContent = p.expenses;
+        document.getElementById('pv-savings').textContent = p.savings;
+        document.getElementById('pv-needs').textContent = p.needs + '%';
+        document.getElementById('pv-wants').textContent = p.wants + '%';
+        document.getElementById('pv-save').textContent = p.save + '%';
+        document.getElementById('pv-bar-needs').style.width = p.needs + '%';
+        document.getElementById('pv-bar-wants').style.width = p.wants + '%';
+        document.getElementById('pv-bar-save').style.width = p.save + '%';
+        const badge = document.getElementById('pv-badge');
+        badge.textContent = p.badge;
+        badge.classList.toggle('warn', p.warn);
+        document.getElementById('pv-insight').innerHTML = p.insight;
+      });
+    });
   </script>
 </body>
 </html>
