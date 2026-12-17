@@ -53,14 +53,6 @@ const register = async (req, res, next) => {
       income: 0,
     });
 
-    const hasBudget = await Budget.findOne({ sessionId: demoSessionId });
-    if (!hasBudget) {
-      await Budget.create({
-        sessionId: demoSessionId,
-        limits: { rent: 26000, food: 10000, travel: 5000, shopping: 6000, bills: 7000, emi: 7500, others: 4000 },
-      });
-    }
-
     const token = signToken(user);
     res.status(201).json({
       success: true,
@@ -138,6 +130,14 @@ const demoLogin = async (req, res, next) => {
         { sessionId: demoSessionId, title: "BigBasket Groceries", amount: 4250, type: "expense", category: "food", date: new Date(now - 86400000 * 4), note: "Card" },
         { sessionId: demoSessionId, title: "Electricity & Fiber", amount: 2850, type: "expense", category: "bills", date: new Date(now - 86400000 * 2), note: "Auto-pay" },
       ]);
+    }
+
+    const hasBudget = await Budget.findOne({ sessionId: demoSessionId });
+    if (!hasBudget) {
+      await Budget.create({
+        sessionId: demoSessionId,
+        limits: { rent: 26000, food: 10000, travel: 5000, shopping: 6000, bills: 7000, emi: 7500, others: 4000 },
+      });
     }
 
     const token = signToken(user);
